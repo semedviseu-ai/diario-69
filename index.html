@@ -408,6 +408,10 @@ table.grade td.mx{font-size:9px;letter-spacing:-.3px}
 .tf td.m2{font-size:6.5pt;letter-spacing:-.3px} .tf td.m3{font-size:5.2pt;letter-spacing:-.4px} .tf td.m4{font-size:4.3pt;letter-spacing:-.4px}
 .tf td.mx .fa{color:#b00000} table.grade td.mx .fa{color:var(--aus)}
 table.grade.bimf th{font-size:11px} table.grade.bimf td.tot{font-size:12px;min-width:22px}
+/* 1.2.2: traço diagonal da célula "Dias / Nº" em vetor (o degradê saía serrilhado na impressão) */
+.tf .diag,.c-tf .diag,.s-rec .diag{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cline x1='0' y1='0' x2='10' y2='10' stroke='%23556655' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 0/100% 100% !important;padding:0 !important}
+.tf .diag .a,.c-tf .diag .a{right:.5mm;top:.3mm;font-size:6pt;line-height:1}
+.tf .diag .b,.c-tf .diag .b{left:.5mm;bottom:.3mm;font-size:6pt;line-height:1}
 
 </style>
 </head>
@@ -439,7 +443,7 @@ table.grade.bimf th{font-size:11px} table.grade.bimf td.tot{font-size:12px;min-w
    do Monitoramento quando há internet.
    ===================================================================== */
 const CONFIG = {
-  VERSAO: '1.2.1',
+  VERSAO: '1.2.2',
   // URL /exec da central (Apps Script). Vazio = central ainda não ligada (modo teste).
   URL_CENTRAL: 'https://script.google.com/macros/s/AKfycbwWKGQA3d97Cjx8nGysDag8VgatVOI5wv9RW7K3mxKoeiEboEWoJEZEMzocmrs3el6V/exec',
   GRUPOS: ['6º Ano','7º Ano','8º Ano','9º Ano'],
