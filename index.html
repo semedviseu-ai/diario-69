@@ -439,7 +439,7 @@ table.grade.bimf th{font-size:11px} table.grade.bimf td.tot{font-size:12px;min-w
    do Monitoramento quando há internet.
    ===================================================================== */
 const CONFIG = {
-  VERSAO: '1.2.0',
+  VERSAO: '1.2.1',
   // URL /exec da central (Apps Script). Vazio = central ainda não ligada (modo teste).
   URL_CENTRAL: 'https://script.google.com/macros/s/AKfycbwWKGQA3d97Cjx8nGysDag8VgatVOI5wv9RW7K3mxKoeiEboEWoJEZEMzocmrs3el6V/exec',
   GRUPOS: ['6º Ano','7º Ano','8º Ano','9º Ano'],
@@ -1356,7 +1356,6 @@ const Print = {
     const linhas=this.nRows(t), alt=Math.min(4.7, 236/linhas), bm=this.bimDoMes(t,a,m), B=bm?t.bim[bm-1]:null;
     const ate = B ? (B.fim < ds(a,m,n) ? B.fim : ds(a,m,n)) : '';   // acumulado do bimestre até o fim deste mês (ou até o fim do bimestre)
     let th=''; for(let i=1;i<=31;i++) th+=`<th style="width:4.6mm">${pad(i)}</th>`;
-    let ch=''; for(let i=1;i<=31;i++){ const d=i<=n?ds(a,m,i):''; ch+=`<td class="ch">${d && Regras.chamadaFeita(t,d) ? Regras.peso(t,d) : ''}</td>`; }
     let rows=''; for(let r=0;r<linhas;r++){
       const x=al[r]; let tds=''; let P='',Fa='';
       for(let i=1;i<=31;i++){
@@ -1371,12 +1370,11 @@ const Print = {
     const obs=(t.obsMes[k]||'').replace(/\n/g,' ');
     return `<div class="pg" style="padding-top:10mm">
       <table class="tf c-tf s-tf"><thead>
-        <tr><th colspan="17" class="tit">FREQUÊNCIA DOS ALUNOS<br><span style="display:inline-block;margin-top:1mm">Mês: <span class="u">${MESES[m-1]} / ${a}</span></span></th><th colspan="15" class="tit">Professor preencha sua caderneta, pois respalda o trabalho pedagógico realizado.</th><th rowspan="3" style="width:6.5mm"><div class="vert">Presenças</div></th><th rowspan="3" style="width:6.5mm"><div class="vert">Faltas</div></th></tr>
+        <tr><th colspan="17" class="tit">FREQUÊNCIA DOS ALUNOS<br><span style="display:inline-block;margin-top:1mm">Mês: <span class="u">${MESES[m-1]} / ${a}</span></span></th><th colspan="15" class="tit">Professor preencha sua caderneta, pois respalda o trabalho pedagógico realizado.</th><th rowspan="2" style="width:6.5mm"><div class="vert">Presenças</div></th><th rowspan="2" style="width:6.5mm"><div class="vert">Faltas</div></th></tr>
         <tr><th class="diag" style="width:7mm"><span class="a">Dias</span><span class="b">Nº</span></th>${th}</tr>
-        <tr class="lch"><th>C.H</th>${ch}</tr>
       </thead><tbody>${rows}</tbody></table>
       <div class="c-obs">Observação: <span>${esc(obs)}</span></div>
-      <div class="s-nota">C = compareceu · F = falta · FJ = falta justificada (conta como presença). C.H = horas-aula do dia: uma letra por hora-aula (ex.: FCC = faltou à 1ª e compareceu à 2ª e à 3ª). Presenças e faltas em horas-aula de ${esc(nomeComp(t))}${B?`, <b>acumuladas do ${bm}º bimestre (${fmtBR(B.ini)} a ${fmtBR(ate)})</b>`:' do mês'}.</div></div>`;
+      <div class="s-nota">C = compareceu · F = falta · FJ = falta justificada (conta como presença). Uma letra por hora-aula (ex.: CC = compareceu às 2 horas-aula; FCC = faltou à 1ª e compareceu à 2ª e à 3ª). Presenças e faltas em horas-aula de ${esc(nomeComp(t))}${B?`, <b>acumuladas do ${bm}º bimestre (${fmtBR(B.ini)} a ${fmtBR(ate)})</b>`:' do mês'}.</div></div>`;
   },
   rodapeAssin(){ return `<div class="s-assin"><div class="s">Assinatura do Professor</div><div class="s">Assinatura do Coord. Pedagógico</div></div>`; },
   /* folha do mês: registro de atividades à esquerda e avaliação do bimestre à direita */
