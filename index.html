@@ -399,6 +399,15 @@ table.s-oc{width:100%;border-collapse:collapse;table-layout:fixed}
 .s-oc td.t{padding:0 1.6mm;font-family:"Times New Roman",Times,Tinos,serif}
 .s-assin{display:flex;gap:10mm;margin-top:9mm;padding:0 6mm;font-size:9.5pt;color:var(--ct)}
 .s-assin .s{flex:1;text-align:center;border-top:.25mm solid #333;padding-top:.8mm}
+ul.lista-cham li{flex-wrap:wrap}
+.slots{flex-basis:100%;display:flex;gap:6px;justify-content:flex-end;padding:4px 0 2px}
+.slots button{border:1.5px solid var(--linha);background:#fff;border-radius:9px;padding:3px 9px;font-weight:800;font-size:14px;display:flex;align-items:baseline;gap:4px;cursor:pointer}
+.slots button small{font-weight:600;font-size:10px;color:var(--suave)}
+.slots button.P{border-color:var(--pres);color:var(--pres)} .slots button.A{border-color:var(--aus);color:var(--aus)} .slots button.J{border-color:#b7791f;color:#b7791f}
+table.grade td.mx{font-size:9px;letter-spacing:-.3px}
+.tf td.m2{font-size:6.5pt;letter-spacing:-.3px} .tf td.m3{font-size:5.2pt;letter-spacing:-.4px} .tf td.m4{font-size:4.3pt;letter-spacing:-.4px}
+.tf td.mx .fa{color:#b00000} table.grade td.mx .fa{color:var(--aus)}
+table.grade.bimf th{font-size:11px} table.grade.bimf td.tot{font-size:12px;min-width:22px}
 
 </style>
 </head>
@@ -430,7 +439,7 @@ table.s-oc{width:100%;border-collapse:collapse;table-layout:fixed}
    do Monitoramento quando há internet.
    ===================================================================== */
 const CONFIG = {
-  VERSAO: '1.0.0',
+  VERSAO: '1.2.0',
   // URL /exec da central (Apps Script). Vazio = central ainda não ligada (modo teste).
   URL_CENTRAL: 'https://script.google.com/macros/s/AKfycbwWKGQA3d97Cjx8nGysDag8VgatVOI5wv9RW7K3mxKoeiEboEWoJEZEMzocmrs3el6V/exec',
   GRUPOS: ['6º Ano','7º Ano','8º Ano','9º Ano'],
@@ -552,18 +561,18 @@ const Regras = {
   chamadaFeita(t,d,F){ const f=(F||t.freq)[d]; return !!f && Object.keys(f).length>0; },
   peso(t,d){ const c=+((t.ch||{})[d]); return c>0 ? c : 1; },   // horas-aula do dia (45 min cada)
   contMes(t, al, a, m, F){
-    F=F||t.freq; let p=0,f=0; for(const d of this.diasLetivosMes(t,a,m)){ const v=F[d]?.[al.id], w=this.peso(t,d); if(v==='P'||v==='J')p+=w; else if(v==='A')f+=w; }
+    F=F||t.freq; let p=0,f=0; for(const d of this.diasLetivosMes(t,a,m)){ const c=contaV(F[d]?.[al.id], this.peso(t,d)); p+=c.p; f+=c.f; }
     return {p,f};
   },
   contPeriodo(t, al, ini, fim, F){
-    F=F||t.freq; let p=0,f=0; for(const d in F){ if(d<ini||d>fim||!this.letivo(t,d)) continue; const v=F[d][al.id], w=this.peso(t,d); if(v==='P'||v==='J')p+=w; else if(v==='A')f+=w; }
+    F=F||t.freq; let p=0,f=0; for(const d in F){ if(d<ini||d>fim||!this.letivo(t,d)) continue; const c=contaV(F[d][al.id], this.peso(t,d)); p+=c.p; f+=c.f; }
     return {p,f};
   },
   pct(c){ const tot=c.p+c.f; return tot? Math.round(c.p*1000/tot)/10 : null; },
   aulasMes(t,a,m,F){ const dias=this.diasLetivosMes(t,a,m), feitos=dias.filter(d=>this.chamadaFeita(t,d,F)); return { previstas:dias.length, dias:feitos.length, dadas:feitos.reduce((s,d)=>s+this.peso(t,d),0) }; },
   faltasSeguidas(t, al, ate, F){
     F=F||t.freq; let n=0; const dias = Object.keys(F).filter(d=>d<=ate && this.letivo(t,d) && F[d][al.id]).sort().reverse();
-    for(const d of dias){ if(F[d][al.id]==='A') n++; else break; } return n;
+    for(const d of dias){ if(!/[PJ]/.test(F[d][al.id])) n++; else break; } return n;
   },
   ordenados(t){ return t.alunos.filter(a=>!a.oculto).sort((a,b)=>a.ord-b.ord); },
   bimDe(t,d){ for(let i=0;i<4;i++){ const b=t.bim[i]; if(b && d>=b.ini && d<=b.fim) return i+1; } return 0; },
@@ -881,7 +890,7 @@ const App = {
   vDia(t){
     const ef=this.ef(t), F=this.F(t), R=this.R(t), CH=this.CH(t);
     const d=this.dia, dt=parse(d), motivo=Regras.motivoNaoLetivo(t,d), al=Regras.ordenados(t);
-    const f=F[d]||{}; let p=0,a=0,j=0; for(const k in f){ if(f[k]==='P')p++; else if(f[k]==='A')a++; else if(f[k]==='J')j++; }
+    const f=F[d]||{}; let p=0,a=0,j=0; for(const k in f){ const v=f[k]; if(/^A+$/.test(v))a++; else if(/^J+$/.test(v))j++; else p++; }
     const ativos = al.filter(x=>Regras.ativo(x,d)).length;
     const gest = Regras.gestorNoDia(t,d);
     let html = `<div class="card">
@@ -901,7 +910,7 @@ const App = {
     if(gest) html += `<div class="aviso">A frequência do ${Regras.bimDe(t,d)}º bimestre foi lançada ou corrigida pelo gestor no monitoramento. Para o monitoramento valem os números do gestor; o que você marcar aqui continua no diário impresso.</div>`;
     html += `<div class="card"><div class="linha" style="margin-bottom:6px"><h2 style="margin:0">${ef?'Chamada de Educação Física':'Chamada'}</h2><span class="esp"></span>
       <button class="btn peq" onclick="App.todosPresentes()">Todos C</button></div>`;
-    if(ef) html += `<p class="sub" style="margin:-2px 0 8px;font-size:12px">Marque só nos dias em que houve aula de Educação Física.</p>`;
+    if(App.nCH()>1) html += `<p class="sub" style="margin:-2px 0 8px;font-size:12px">Dia com ${App.nCH()} horas-aula: C, F e FJ marcam todas. Se o estudante faltou só a uma delas, toque na 1ª, 2ª… para marcar cada hora-aula (ex.: FCC).</p>`;
     if(!al.length) html += `<p class="sub">Nenhum estudante cadastrado. <a href="#turma" onclick="App.irPara('turma','criancas');return false">Cadastrar estudantes</a></p>`;
     html += `<ul class="lista-cham">${al.map(x=>{
       const ok=Regras.ativo(x,d), v=f[x.id]||'';
@@ -909,7 +918,7 @@ const App = {
       const fs = ok ? Regras.faltasSeguidas(t,x,d,F) : 0;
       return `<li class="${ok?'':'inativo'}"><span class="ord">${pad(x.ord)}</span><div class="nm"><b>${esc(x.nome)}${x.ano && Print.mista(t)?` <span class="tag cin">${x.ano}º</span>`:''}</b>
         ${info?`<small>${info}</small>`: fs>=3?`<small style="color:var(--aus);font-weight:600">${fs} faltas seguidas</small>`:''}</div>
-        ${ok?`<div class="pa"><button class="p ${v==='P'?'on':''}" title="Compareceu" onclick="App.marcar('${x.id}','P')">C</button><button class="a ${v==='A'?'on':''}" title="Falta" onclick="App.marcar('${x.id}','A')">F</button><button class="j ${v==='J'?'on':''}" title="Falta justificada (conta como presença)" onclick="App.marcar('${x.id}','J')">FJ</button></div>`:''}
+        ${ok?`<div class="pa"><button class="p ${v==='P'?'on':''}" title="Compareceu" onclick="App.marcar('${x.id}','P')">C</button><button class="a ${v==='A'?'on':''}" title="Falta" onclick="App.marcar('${x.id}','A')">F</button><button class="j ${v==='J'?'on':''}" title="Falta justificada (conta como presença)" onclick="App.marcar('${x.id}','J')">FJ</button></div>${App.slotsHTML(x.id,v)}`:''}
       </li>`;}).join('')}</ul></div>`;
     const reg = R[d]||'';
     html += `<div class="card"><div class="linha" style="align-items:flex-end"><h2 style="margin:0" class="esp">Registro de atividades pedagógicas${ef?' – Ed. Física':''}</h2>
@@ -935,7 +944,15 @@ const App = {
     clearTimeout(this.timer); $('#salvoReg').textContent='';
     this.timer=setTimeout(()=>{ DB.mudou(); const s=$('#salvoReg'); if(s) s.textContent='✓ Salvo'; const c=$('#contReg'); if(c) c.textContent=App.infoLinhas(v); }, 500);
   },
-  salvarCH(v){ const CH=this.CH(), d=this.dia; v=String(v||'').trim(); if(v && +v>0) CH[d]=String(+v); else delete CH[d]; DB.mudou(); },
+  salvarCH(v){ const CH=this.CH(), d=this.dia; v=String(v||'').trim(); if(v && +v>0) CH[d]=String(+v); else delete CH[d];
+    const n=this.nCH(), f=DB.t.freq[d]||{}; for(const id in f) if(f[id].length>1) f[id]=juntaV(expandeV(f[id],n));   // ajusta as marcações ao novo C.H
+    DB.mudou(); this.render(); },
+  nCH(d){ d=d||this.dia; return Math.max(1, +((DB.t.ch||{})[d]) || +this.chPadrao(d) || 1); },
+  /* com mais de uma hora-aula no dia, cada hora-aula pode ser marcada (ex.: F na 1ª e C na 2ª e 3ª = FCC) */
+  slotsHTML(id, v){ const n=this.nCH(); if(n<2) return ''; const arr=expandeV(v,n);
+    return `<div class="slots">${arr.map((c,i)=>`<button class="${c||'vz'}" title="${i+1}ª hora-aula" onclick="App.marcarSlot('${id}',${i})"><small>${i+1}ª</small>${LETRA[c]||'–'}</button>`).join('')}</div>`; },
+  marcarSlot(id, i){ const t=DB.t, d=this.dia, n=this.nCH(); t.freq[d]=t.freq[d]||{}; const arr=expandeV(t.freq[d][id]||'P',n).map(c=>c||'P');
+    arr[i]={P:'A',A:'J',J:'P'}[arr[i]]; t.freq[d][id]=juntaV(arr); t.ch=t.ch||{}; if(!t.ch[d]) t.ch[d]=String(n); DB.mudou(); this.render(); },
 
   /* ---------- MÊS: grade de frequência ---------- */
   vMes(t){
@@ -957,15 +974,27 @@ const App = {
     al.forEach((x,ix)=>{
       h += `<tr><td class="nome" title="${esc(x.nome)}">${pad(x.ord)} ${esc(x.nome)}</td>`;
       for(let i=1;i<=n;i++){ const d=ds(a,m,i); if(!Regras.letivo(t,d)) { h+='<td class="nl"></td>'; continue; }
-        const v=F[d]?.[x.id]||''; h+=`<td class="${v}" onclick="App.dia='${d}';App.irPara('dia')" style="cursor:pointer">${LETRA[v]||''}</td>`; }
+        const v=F[d]?.[x.id]||''; h+=`<td class="${clsV(v)}" onclick="App.dia='${d}';App.irPara('dia')" style="cursor:pointer">${v.length>1?htmlV(v):txtV(v)}</td>`; }
       const c=linhas[ix], p=Regras.pct(c);
       h += `<td class="tot">${c.p}</td><td class="tot">${c.f}</td><td class="tot ${p!==null&&p<CONFIG.MIN_FREQ?'baixo':''}">${p===null?'':Math.round(p)}</td></tr>`;
     });
     h += `</tbody></table></div><div class="legenda"><span><i style="background:var(--pres)"></i>C compareceu</span><span><i style="background:var(--aus)"></i>F falta</span><span><i style="background:#b7791f"></i>FJ falta justificada (conta como presença)</span><span><i style="background:#eef0ec"></i>não letivo</span><span>Toque num dia para abrir a chamada</span></div></div>`;
     if(alertas.length) h += `<div class="card"><h2>Atenção à frequência (acumulado do ano)</h2><ul class="itens">${alertas.map(o=>`<li><span class="esp">${esc(o.x.nome)}</span><span class="tag red">${String(Regras.pct(o.c)).replace('.',',')}%</span></li>`).join('')}</ul>
       <p class="sub" style="font-size:12px;margin:8px 0 0">A frequência mínima é ${CONFIG.MIN_FREQ}% das horas-aula, no conjunto dos componentes (aqui aparece só a deste componente).</p></div>`;
+    h += this.vBimFreq(t);
     h += `<div class="card"><h2>Observação do mês</h2><textarea rows="3" placeholder="Aparece no campo OBSERVAÇÃO da folha de frequência" oninput="App.salvarObsMes(this.value)">${esc((ef?(t.obsMesEF||{}):t.obsMes)[this.mes]||'')}</textarea></div>`;
     return h;
+  },
+  /* totais de cada bimestre, pelas datas do bimestre (é a conta que vai para o monitoramento) */
+  vBimFreq(t){
+    const al=Regras.ordenados(t), hoje=hojeDS();
+    const cols=t.bim.map((B,i)=>({i:i+1,B,ate: B.fim<hoje?B.fim:hoje})).filter(o=>o.B && o.B.ini<=hoje);
+    if(!cols.length) return '';
+    return `<div class="card" style="padding:10px"><h2 style="margin:4px 6px 4px">Frequência por bimestre</h2>
+      <p class="sub" style="font-size:12px;margin:0 6px 8px">Horas-aula de ${esc(nomeComp(t))} somadas pelas datas de cada bimestre (${cols.map(o=>`${o.i}º: ${fmtBR(o.B.ini)} a ${fmtBR(o.B.fim)}`).join(' · ')}). É esta conta que vai para o monitoramento, somada à dos outros componentes.</p>
+      <div class="tab-wrap"><table class="grade bimf"><thead><tr><th class="nome">Estudante</th>${cols.map(o=>`<th colspan="3">${o.i}º bim</th>`).join('')}</tr>
+      <tr><th class="nome"></th>${cols.map(()=>'<th>P</th><th>F</th><th>%</th>').join('')}</tr></thead><tbody>${al.map(x=>`<tr><td class="nome" title="${esc(x.nome)}">${pad(x.ord)} ${esc(x.nome)}</td>${cols.map(o=>{ const c=Regras.contPeriodo(t,x,o.B.ini,o.ate,t.freq), q=Regras.pct(c);
+        return `<td class="tot">${c.p||c.f?c.p:''}</td><td class="tot">${c.p||c.f?c.f:''}</td><td class="tot ${q!==null&&q<CONFIG.MIN_FREQ?'baixo':''}">${q===null?'':Math.round(q)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   },
   salvarObsMes(v){ const t=DB.t, O=this.ef(t)?(t.obsMesEF=t.obsMesEF||{}):t.obsMes; if(v.trim()) O[this.mes]=v; else delete O[this.mes]; clearTimeout(this.timer); this.timer=setTimeout(()=>DB.mudou(),500); },
 
@@ -1208,6 +1237,13 @@ const App = {
 
 /* ---------------- componentes, notas e impressão fiel ao modelo do 4º e 5º ano ---------------- */
 const LETRA={P:'C',A:'F',J:'FJ'};
+/* marcação do dia: 1 letra (vale para todas as horas-aula do dia) ou 1 letra por hora-aula (ex.: "APP" = FCC) */
+const contaV = (v, w) => { if(!v) return {p:0,f:0}; if(v.length===1) return v==='A' ? {p:0,f:w} : {p:w,f:0}; let p=0,f=0; for(const c of v){ if(c==='A') f++; else if(c==='P'||c==='J') p++; } return {p,f}; };
+const expandeV = (v, n) => { if(!v) return Array(n).fill(''); if(v.length===1) return Array(n).fill(v); const a=v.split('').slice(0,n); while(a.length<n) a.push(a[a.length-1]); return a; };
+const juntaV = a => a.every(c=>c===a[0]) ? a[0] : a.join('');
+const txtV = v => !v ? '' : v.length===1 ? LETRA[v] : v.split('').map(c=>LETRA[c]).join('');
+const clsV = v => !v ? '' : v.length===1 ? v : 'mx';
+const htmlV = (v, n) => { if(!v) return ''; const a=expandeV(v, n||1); return a.map(c=>c==='A'?'<span class="fa">F</span>':(LETRA[c]||'')).join(''); };
 /* componentes do 6º ao 9º; i = posição no monitoramento (LP MT CN HI GE AR ER EA EF AM LI) */
 const COMP=[{k:'LP',n:'Língua Portuguesa',a:'L. PORT',i:0},{k:'MT',n:'Matemática',a:'MAT',i:1},{k:'CN',n:'Ciências',a:'CIÊN',i:2},{k:'HI',n:'História',a:'HIST',i:3},
             {k:'GE',n:'Geografia',a:'GEO',i:4},{k:'AR',n:'Arte',a:'ARTE',i:5},{k:'ER',n:'Ensino Religioso',a:'E. REL',i:6},{k:'EA',n:'Educação Ambiental',a:'E. AMB',i:7},
@@ -1269,6 +1305,8 @@ const Print = {
   },
   /* bimestre que termina no mês (a avaliação dele vai na folha do mês) */
   bimFecha(t, a, m){ const k=ds(a,m,1).slice(0,7); for(let i=0;i<4;i++) if(t.bim[i] && t.bim[i].fim.slice(0,7)===k) return i+1; return 0; },
+  /* bimestre a que o mês pertence: o que termina no mês ou o que tem mais dias nele */
+  bimDoMes(t, a, m){ const b=this.bimFecha(t,a,m); if(b) return b; const cont=[0,0,0,0,0]; for(let i=1;i<=diasNoMes(a,m);i++) cont[Regras.bimDe(t,ds(a,m,i))]++; let r=0; for(let i=1;i<=4;i++) if(cont[i]>cont[r]||(r===0&&cont[i])) r=i; return r; },
   recNoMes(t, a, m){ const b=this.bimFecha(t,a,m); return b===2 ? 1 : b===4 ? 2 : 0; },
   nRows(t){ return Math.max(this.LINHAS, Regras.ordenados(t).length); },
   nPaginasLista(t){ return Math.max(1,Math.ceil(t.alunos.filter(a=>!a.oculto).length/this.LINHAS)); },
@@ -1315,7 +1353,8 @@ const Print = {
   mista(t){ return new Set(t.alunos.filter(a=>a.ano).map(a=>a.ano)).size>1; },
   pgFreq(t, a, m){
     const n=diasNoMes(a,m), al=Regras.ordenados(t), k=ds(a,m,1).slice(0,7), F=t.freq;
-    const linhas=this.nRows(t), alt=Math.min(4.7, 236/linhas);
+    const linhas=this.nRows(t), alt=Math.min(4.7, 236/linhas), bm=this.bimDoMes(t,a,m), B=bm?t.bim[bm-1]:null;
+    const ate = B ? (B.fim < ds(a,m,n) ? B.fim : ds(a,m,n)) : '';   // acumulado do bimestre até o fim deste mês (ou até o fim do bimestre)
     let th=''; for(let i=1;i<=31;i++) th+=`<th style="width:4.6mm">${pad(i)}</th>`;
     let ch=''; for(let i=1;i<=31;i++){ const d=i<=n?ds(a,m,i):''; ch+=`<td class="ch">${d && Regras.chamadaFeita(t,d) ? Regras.peso(t,d) : ''}</td>`; }
     let rows=''; for(let r=0;r<linhas;r++){
@@ -1323,9 +1362,10 @@ const Print = {
       for(let i=1;i<=31;i++){
         if(i>n){ tds+='<td class="nl"></td>'; continue; }
         const d=ds(a,m,i); if(!Regras.letivo(t,d)){ tds+='<td class="nl"></td>'; continue; }
-        const v = x ? (F[d]?.[x.id]||'') : ''; tds+=`<td class="${v}">${LETRA[v]||''}</td>`;
+        const v = x ? (F[d]?.[x.id]||'') : '', nh=Regras.chamadaFeita(t,d) ? Regras.peso(t,d) : 1, txt = v ? expandeV(v,nh).map(c=>LETRA[c]||'').join('') : '';
+        tds+=`<td class="${v.length===1&&nh===1?v:'mx'} ${txt.length>3?'m4':txt.length>2?'m3':txt.length>1?'m2':''}">${htmlV(v,nh)}</td>`;
       }
-      if(x){ const c=Regras.contMes(t,x,a,m,F); if(c.p||c.f){P=c.p;Fa=c.f;} }
+      if(x){ const c= B ? Regras.contPeriodo(t,x,B.ini,ate,F) : Regras.contMes(t,x,a,m,F); if(c.p||c.f){P=c.p;Fa=c.f;} }
       rows+=`<tr style="height:${alt}mm"><td class="o">${pad(r+1)}</td>${tds}<td>${P}</td><td>${Fa}</td></tr>`;
     }
     const obs=(t.obsMes[k]||'').replace(/\n/g,' ');
@@ -1336,24 +1376,24 @@ const Print = {
         <tr class="lch"><th>C.H</th>${ch}</tr>
       </thead><tbody>${rows}</tbody></table>
       <div class="c-obs">Observação: <span>${esc(obs)}</span></div>
-      <div class="s-nota">C = compareceu · F = falta · FJ = falta justificada (conta como presença). C.H = horas-aula do dia; presenças e faltas contadas em horas-aula de ${esc(nomeComp(t))}.</div></div>`;
+      <div class="s-nota">C = compareceu · F = falta · FJ = falta justificada (conta como presença). C.H = horas-aula do dia: uma letra por hora-aula (ex.: FCC = faltou à 1ª e compareceu à 2ª e à 3ª). Presenças e faltas em horas-aula de ${esc(nomeComp(t))}${B?`, <b>acumuladas do ${bm}º bimestre (${fmtBR(B.ini)} a ${fmtBR(ate)})</b>`:' do mês'}.</div></div>`;
   },
   rodapeAssin(){ return `<div class="s-assin"><div class="s">Assinatura do Professor</div><div class="s">Assinatura do Coord. Pedagógico</div></div>`; },
   /* folha do mês: registro de atividades à esquerda e avaliação do bimestre à direita */
   pgsRegAval(t, a, m){
-    const pags=this.linhasMes(t,a,m), al=Regras.ordenados(t), b=this.bimFecha(t,a,m), c=compDe(t), nb=(((t.nt||{})[b]||{})[c.k])||{};
+    const pags=this.linhasMes(t,a,m), al=Regras.ordenados(t), bm=this.bimDoMes(t,a,m), c=compDe(t), nb=(((t.nt||{})[bm]||{})[c.k])||{};
     const linhas=this.nRows(t), alt=Math.min(4.3, 215/linhas), k=ds(a,m,1).slice(0,7);
     const dias=Object.keys(t.reg).filter(d=>d.startsWith(k)).sort(), au=Regras.aulasMes(t,a,m,t.freq), ult=dias.length?dias[dias.length-1]:'';
     return pags.map((p,ip)=>{
       let rows='';
       for(let r=0;r<linhas;r++){
-        const l=p[r]||{dia:'',ch:'',t:''}, x=ip===0&&b?al[r]:null; let v=['','','','',''];
+        const l=p[r]||{dia:'',ch:'',t:''}, x=ip===0&&bm?al[r]:null; let v=['','','','',''];
         if(x){ const q=parNota(nb[x.id]); v=[...q.map(fmtNota), fmtNota(somaN(q))]; }
         rows+=`<tr style="height:${alt}mm"><td class="d">${l.dia}</td><td class="d">${esc(l.ch)}</td><td class="t">${esc(l.t)}</td><td class="o">${pad(r+1)}</td>${v.map((q,i)=>`<td class="${i===4?'r':''}">${q}</td>`).join('')}</tr>`;
       }
       return `<div class="pg" style="padding-top:10mm">
         <table class="s-reg"><thead><tr><th rowspan="2" style="width:9mm">DIA</th><th rowspan="2" style="width:8mm">C.H</th><th rowspan="2">REGISTRO DE ATIVIDADES<br>PEDAGÓGICAS DESENVOLVIDAS<br><small>${MESES[m-1]} / ${a}${pags.length>1?` (${ip+1}/${pags.length})`:''}</small></th>
-          <th colspan="6" class="av">Avaliação: <u>${b&&ip===0?b+'ª Av. – '+esc(c.n):''}</u></th></tr>
+          <th colspan="6" class="av">Avaliação: <u>${bm?bm+'º Bimestre':''}</u></th></tr>
           <tr class="vh"><th style="width:8mm"><div class="vert">Nº DE CHAMADAS</div></th><th><div class="vert">ATIVIDADES DE CLASSE</div></th><th><div class="vert">ATIV. EXTRA CLASSE</div></th><th><div class="vert">ATIVIDADES VARIADAS</div></th><th><div class="vert">OUTROS</div></th><th><div class="vert">RES. ACUM. DO BIMESTRE</div></th></tr></thead>
           <tbody>${rows}</tbody></table>
         <div class="s-rod"><span>Aulas Previstas: <u>&nbsp;</u></span><span>Aulas dadas: <u>${ip===pags.length-1&&au.dadas?au.dadas+' h/a':'&nbsp;'}</u></span><span>Data: <u>${ip===pags.length-1&&ult?fmtBR(ult):'&nbsp;'}</u></span></div>
@@ -1427,6 +1467,7 @@ const Demo = {
     let s=11; const rnd=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
     t.alunos=nomes.map((n,i)=>({id:'q'+i, ord:i+1, nome:n, ano:7, nasc:'', sit:'', sitData:'', entrada:''}));
     t.alunos[14].sit='T'; t.alunos[14].sitData='2026-08-20';
+    t.bim=[{ini:'2026-02-02',fim:'2026-04-17'},{ini:'2026-04-20',fim:'2026-07-03'},{ini:'2026-07-27',fim:'2026-09-30'},{ini:'2026-10-01',fim:'2026-12-15'}]; t.cal.inicio='2026-02-02'; t.cal.fim='2026-12-15';
     t.cal.naoLetivos={'2026-07-13':'Recesso escolar','2026-07-14':'Recesso escolar','2026-07-15':'Recesso escolar','2026-07-16':'Recesso escolar','2026-07-17':'Recesso escolar','2026-07-20':'Recesso escolar','2026-07-21':'Recesso escolar','2026-07-22':'Recesso escolar','2026-07-23':'Recesso escolar','2026-07-24':'Recesso escolar'};
     const fim='2026-11-27'; let d=t.cal.inicio;
     const ativ=['(EF07MA03) – Números inteiros: comparação e ordenação na reta numérica; exercícios do livro, p. 42.','(EF07MA04) – Problemas com adição e subtração de inteiros; correção coletiva no quadro.','(EF07MA13) – Expressões algébricas: linguagem matemática e situações do cotidiano.','(EF07MA17) – Proporcionalidade direta e inversa; atividade em dupla com receitas e mapas.','(EF07MA27) – Construção de triângulos com régua e compasso; verificação da desigualdade triangular.','Avaliação escrita do bimestre e revisão dos conteúdos.'];
@@ -1434,6 +1475,7 @@ const Demo = {
     while(d<=fim){ const w=parse(d).getDay(); if(Regras.letivo(t,d) && aula[w]){
         t.freq[d]={}; t.alunos.forEach((a,i)=>{ if(!Regras.ativo(a,d)) return; const lim = i===4? .32 : i===19? .22 : .06; const r=rnd(); t.freq[d][a.id]= r<lim?'A': r<lim+.02?'J':'P'; });
         t.ch[d]=aula[w]; if(rnd()<.92) t.reg[d]=ativ[Math.floor(rnd()*ativ.length)];
+        if(aula[w]==='2') t.alunos.forEach((a,i)=>{ if(t.freq[d][a.id]==='P' && rnd()<.05) t.freq[d][a.id]= rnd()<.5?'AP':'PA'; });   // chegou atrasado ou saiu mais cedo
       } d=somaDias(d,1); }
     const nota=(base)=>{ const c=Math.min(4, Math.max(.5, Math.round((base*.35+rnd())*2)/2)), x=Math.min(10-c-4, Math.max(0, Math.round((base*.2+rnd()*.6)*2)/2)), v=Math.min(2, Math.max(0, Math.round((base*.15+rnd()*.5)*2)/2)), o=Math.min(1, Math.round(rnd()*2)/2);
       return [c,x,v,o].map(strNota).join(';'); };

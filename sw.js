@@ -1,6 +1,6 @@
 /* Service worker do Diário do 6º ao 9º ano: guarda o app no aparelho para funcionar sem internet.
    Ao publicar uma versão nova, mude o número abaixo. */
-const VERSAO = 'diario-69-v1.0.0';
+const VERSAO = 'diario-69-v1.2.0';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   // páginas fixas do diário impresso (hino, apresentação, orientações, objetivos)
   ...['capa','p02','p28'].map(p => './paginas/' + p + '.svg')];
