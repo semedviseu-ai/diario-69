@@ -1,0 +1,16 @@
+{
+  "name": "Diário de Classe – 6º ao 9º ano",
+  "short_name": "Diário 6º ao 9º",
+  "description": "Diário de Classe do 6º ao 9º ano do Ensino Fundamental – SEMED Viseu/PA",
+  "lang": "pt-BR",
+  "start_url": "./index.html#dia",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7f1",
+  "theme_color": "#0b5d2a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,16 @@
+# Diário de Classe – 6º ao 9º ano (SEMED Viseu/PA)
+
+Endereço: https://semedviseu-ai.github.io/diario-69/  (ou pela página única: https://semedviseu-ai.github.io/)
+
+- **Um código por turma e componente curricular** (69-XXXXXX, aba DIARIO_69 da central). O professor junta os seus códigos no mesmo aparelho e troca de turma em "Minhas turmas".
+- **Chamada** com C, F e FJ (FJ conta como presença) e **C.H em horas-aula** (45 min): um dia com C.H 2 vale 2 presenças ou 2 faltas. No monitoramento, a frequência do estudante é a soma das horas-aula de todos os componentes.
+- **Registro de atividades** por dia.
+- **Notas** por bimestre: atividades de classe, extraclasse, variadas e outros — cada uma de 0 a 10, a soma (resultado acumulado) até 10.
+- **1ª e 2ª recuperação**: chamada das aulas de recuperação e nota (média geral), que entra no lugar da menor nota do semestre se for maior. Liberadas para todos.
+- **Ocorrências** da turma, com data.
+- **Mapa final**: média anual = (1ª×2 + 2ª×3 + 3ª×2 + 4ª×3) ÷ 10.
+- **Impressão** no modelo oficial do 6º ao 9º: capa, hino, relação dos estudantes, e por mês a frequência e a folha de registro com a avaliação do bimestre que termina no mês, recuperações, mapa final, ocorrências e orientações sobre avaliação.
+- Vale o lançamento do gestor no monitoramento (o app só avisa).
+
+Versões
+- 1.0.0: primeira versão.
