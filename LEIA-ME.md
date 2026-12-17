@@ -19,3 +19,4 @@ Versões
 - 1.2.1: folha de frequência impressa sem a linha C.H (a quantidade de letras já indica as horas-aula do dia).
 - 1.2.2: capa sem borrão (subir também paginas/capa.svg); traço diagonal "Dias / Nº" nítido na impressão.
 - 1.3.0: vale sempre o último lançamento (do diário ou do gestor no monitoramento). Os avisos do app explicam isso.
+- 1.3.1: o link do WhatsApp entra direto na turma também no 1º acesso (antes a página recarregava e pedia o código).
