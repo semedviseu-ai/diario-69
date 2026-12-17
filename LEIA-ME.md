@@ -18,3 +18,4 @@ Versões
 - 1.2.0: na folha de frequência, presenças e faltas acumuladas do bimestre do mês pelas datas do bimestre; notas do bimestre em todas as folhas do bimestre; quadro "Frequência por bimestre" na tela Frequência.
 - 1.2.1: folha de frequência impressa sem a linha C.H (a quantidade de letras já indica as horas-aula do dia).
 - 1.2.2: capa sem borrão (subir também paginas/capa.svg); traço diagonal "Dias / Nº" nítido na impressão.
+- 1.3.0: vale sempre o último lançamento (do diário ou do gestor no monitoramento). Os avisos do app explicam isso.
