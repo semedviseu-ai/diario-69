@@ -21,3 +21,4 @@ Versões
 - 1.3.0: vale sempre o último lançamento (do diário ou do gestor no monitoramento). Os avisos do app explicam isso.
 - 1.3.1: o link do WhatsApp entra direto na turma também no 1º acesso (antes a página recarregava e pedia o código).
 - 1.3.2: corrige "Importa is not defined" ao sincronizar (sobra do módulo de importação do 4º/5º).
+- 1.3.3: a folha de frequência impressa mostra as 50 linhas (antes cortava na 43ª); reconhece também os códigos do diário da EJA (EJ-…).
