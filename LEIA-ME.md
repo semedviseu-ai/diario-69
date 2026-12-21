@@ -22,3 +22,4 @@ Versões
 - 1.3.1: o link do WhatsApp entra direto na turma também no 1º acesso (antes a página recarregava e pedia o código).
 - 1.3.2: corrige "Importa is not defined" ao sincronizar (sobra do módulo de importação do 4º/5º).
 - 1.3.3: a folha de frequência impressa mostra as 50 linhas (antes cortava na 43ª); reconhece também os códigos do diário da EJA (EJ-…).
+- 1.4.0: o monitoramento passa a receber presenças, faltas e aulas dadas de cada componente (antes iam só no total, que os anos finais não usam); notas de Ed. Física, Est. Amazônicos e L. Inglesa na coluna certa (correção na central); relação dos estudantes com as 50 linhas na folha; reconhece os códigos da EJA 3ª/4ª (E3-…).
