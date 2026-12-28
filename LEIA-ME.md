@@ -24,3 +24,4 @@ Versões
 - 1.3.3: a folha de frequência impressa mostra as 50 linhas (antes cortava na 43ª); reconhece também os códigos do diário da EJA (EJ-…).
 - 1.4.0: o monitoramento passa a receber presenças, faltas e aulas dadas de cada componente (antes iam só no total, que os anos finais não usam); notas de Ed. Física, Est. Amazônicos e L. Inglesa na coluna certa (correção na central); relação dos estudantes com as 50 linhas na folha; reconhece os códigos da EJA 3ª/4ª (E3-…).
 - 1.5.1: proteção contra clique repetido (o botão fica travado até a central responder; pedido igual não vai duas vezes; prazo máximo de 3 minutos). Não desfazer.
+- 1.6.0: o INEP da escola já vem preenchido (lista `INEPS`, a mesma do Monitoramento) e o(a) diretor(a) vem da central (arquivo EscolaDiario.gs do Apps Script). O que vem pronto fica travado. Não desfazer.
